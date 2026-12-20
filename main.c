@@ -199,7 +199,7 @@ static void render(void) {
             int t = f == 0 ? tiles[b][0] : (f == 1 ? tiles[b][2] : tiles[b][1]);
             quad(f, t, (b == EMBER || b == RIFT) ? 31 : SH[f]); faces++;
         }
-        glPopMatrix();
+        glPopMatrix(1);
     }
     for (int i = 0; i < 6; i++) if (mobs[i].alive) {
         glPushMatrix();
@@ -207,7 +207,7 @@ static void render(void) {
         glTranslatef32(floattof32(mobs[i].x - s / 2), floattof32(mobs[i].y), floattof32(mobs[i].z - s / 2));
         glScalef32(floattof32(s), floattof32(s), floattof32(s));
         for (int f = 0; f < 6; f++) quad(f, mobs[i].boss ? 15 : 14, SH[f]);
-        glPopMatrix();
+        glPopMatrix(1);
     }
     glFlush(0);
 }
@@ -266,11 +266,13 @@ int main(void) {
             }
         } else if (state == 1) {
             tick++; if (hurtCD) hurtCD--;
-            if (held & KEY_L) yaw -= 3; if (held & KEY_R) yaw += 3;
+            if (held & KEY_L) yaw -= 3;
+            if (held & KEY_R) yaw += 3;
             if (held & KEY_TOUCH) { touchRead(&t);
                 if (touching) { yaw += (t.px - last.px) * 0.6f; pitch += (t.py - last.py) * 0.4f; }
                 last = t; touching = 1; } else touching = 0;
-            if (pitch > 85) pitch = 85; if (pitch < -85) pitch = -85;
+            if (pitch > 85) pitch = 85;
+            if (pitch < -85) pitch = -85;
             float fx = sinf(yaw * DEG), fz = -cosf(yaw * DEG), rx = cosf(yaw * DEG), rz = sinf(yaw * DEG), mx = 0, mz = 0;
             if (held & KEY_UP) { mx += fx; mz += fz; } if (held & KEY_DOWN) { mx -= fx; mz -= fz; }
             if (held & KEY_RIGHT) { mx += rx; mz += rz; } if (held & KEY_LEFT) { mx -= rx; mz -= rz; }
